@@ -1,6 +1,6 @@
 # ZQL
 
-A query language for the shielded economy. [Website](https://zql-five.vercel.app) · [Playground](https://zql-five.vercel.app/playground) · [Documentation](https://zql-five.vercel.app/docs)
+A query language for the shielded economy. [Website](https://zqllang.fun) · [Playground](https://zqllang.fun/playground) · [Documentation](https://zqllang.fun/docs)
 
 ZQL compiles SQL-like queries into zero-knowledge proofs about shielded Zcash notes.
 
@@ -27,7 +27,7 @@ zql snapshot build --network testnet --height 4300000 --out snap
 zql prove examples/unspent-note.zql --snapshot snap --birthday <height>
 ```
 
-Proving needs a wallet that already holds an Orchard note. `zql prove` prompts for its seed phrase, and the phrase never leaves that process. See the [documentation](https://zql-five.vercel.app/docs).
+Proving needs a wallet that already holds an Orchard note. `zql prove` prompts for its seed phrase, and the phrase never leaves that process. See the [documentation](https://zqllang.fun/docs).
 
 ## Layout
 

@@ -37,6 +37,16 @@
   margin-top: 28px;
 }
 
+.intro .contract {
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.contract span {
+  color: var(--gold);
+}
+
 .stage {
   position: relative;
   display: grid;

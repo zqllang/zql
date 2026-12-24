@@ -35,6 +35,7 @@ export function Footer() {
               X
             </a>
           </li>
+          <li>CA: {site.contractAddress}</li>
         </ul>
       </div>
     </footer>

@@ -5,7 +5,7 @@ import { readFile } from "node:fs/promises";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
 
-const PORT = 4518;
+const PORT = Number(process.env.PORT ?? 4518);
 const ORIGIN = `http://localhost:${PORT}`;
 const PAGES = [
   "/",

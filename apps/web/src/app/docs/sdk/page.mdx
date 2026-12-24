@@ -1,0 +1,95 @@
+export const metadata = { title: "SDK" };
+
+# SDK
+
+`@zql/sdk` runs the ZQL compiler and proof verifier in browsers and Node.js. It is the same Rust code as the CLI, compiled to WebAssembly.
+
+## Install
+
+The package is not on npm yet. Download [zql-sdk-0.1.0.tgz](/downloads/zql-sdk-0.1.0.tgz) and install the file:
+
+```sh
+npm install ./zql-sdk-0.1.0.tgz
+```
+
+## Verify a proof in Node.js
+
+```ts
+import { readFile } from "node:fs/promises";
+import { loadZql } from "@zql/sdk/node";
+
+const zql = await loadZql();
+const result = zql.verify(await readFile("proof.json", "utf8"), {
+  challenge: "login 7f3a",
+});
+
+if (result.status === "valid") {
+  console.log(result.claim.snapshot.height, result.claim.nullifier);
+} else {
+  console.error(result.message);
+}
+```
+
+`verify` does not throw for a bad proof. It returns one of three results:
+
+| `status` | Meaning |
+| --- | --- |
+| `valid` | Every check passed. `claim` holds the public facts |
+| `untrusted-snapshot` | The proof was not checked, because you do not trust its snapshot |
+| `invalid` | A check failed. `message` says which one |
+
+Treat everything except `valid` as a rejection.
+
+## Verify in a browser
+
+```ts
+import { Zql } from "@zql/sdk";
+
+const zql = await Zql.load();
+const result = zql.verify(proofText);
+```
+
+`Zql.load()` works with bundlers that support `new URL(..., import.meta.url)`. Otherwise pass it the URL of `@zql/sdk/zql.wasm`. Verification blocks its thread, for several seconds on the first call, so run it in a web worker. If you set a Content Security Policy, allow `'wasm-unsafe-eval'` in `script-src`.
+
+## Compile a query
+
+```ts
+const result = zql.compile("PROVE EXISTS note FROM zcash.orchard WHERE note.unspent = true;");
+
+if (result.ok) {
+  console.log(result.canonical);
+} else {
+  for (const { code, message, start } of result.diagnostics) {
+    console.error(`${start.line}:${start.column} ${code} ${message}`);
+  }
+}
+```
+
+## Accept your own snapshots
+
+```ts
+zql.verify(proofText, { trustedSnapshots: [snapshot] });
+```
+
+This replaces the pinned list. Only pass snapshots that you built or checked. `zql.pinnedSnapshots()` returns the default list.
+
+`zql.checkSnapshot(snapshot, treeState)` compares a snapshot with the `GetTreeState` answer of a lightwalletd server. It returns the reason they differ, or `undefined`. It cannot check the nullifier gap root.
+
+## Generate a proof
+
+Proving needs the wallet seed and the full nullifier set, so it is not available in WebAssembly. In Node.js, the SDK can run a local `zql` command:
+
+```ts
+import { prove } from "@zql/sdk/node";
+
+const proof = await prove({
+  queryFile: "query.zql",
+  snapshotDir: "snap",
+  seedFile: "/run/secrets/wallet-seed",
+  birthday: 4294400,
+  challenge: "login 7f3a",
+  out: "proof.json",
+});
+```
+
+The seed file is read by the CLI, not by your process. Run this on the wallet owner's machine. Do not build a service that collects seed phrases.

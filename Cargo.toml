@@ -1,0 +1,45 @@
+[workspace]
+resolver = "2"
+members = ["crates/zql-lang", "crates/zql-proof", "crates/zql-prover", "crates/zql-cli", "crates/zql-wasm"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.85.1"
+
+[workspace.dependencies]
+zql-lang = { path = "crates/zql-lang" }
+zql-proof = { path = "crates/zql-proof" }
+zql-prover = { path = "crates/zql-prover" }
+
+# ZAIR has no published crates. All of its crates must come from one revision.
+zair-core = { git = "https://github.com/equilibriumco/zair", rev = "902d1a01009e9ccd3b70eba8b78bb5ef7d64f7e9" }
+zair-nonmembership = { git = "https://github.com/equilibriumco/zair", rev = "902d1a01009e9ccd3b70eba8b78bb5ef7d64f7e9" }
+zair-orchard-proofs = { git = "https://github.com/equilibriumco/zair", rev = "902d1a01009e9ccd3b70eba8b78bb5ef7d64f7e9" }
+zair-scan = { git = "https://github.com/equilibriumco/zair", rev = "902d1a01009e9ccd3b70eba8b78bb5ef7d64f7e9" }
+zair-sdk = { git = "https://github.com/equilibriumco/zair", rev = "902d1a01009e9ccd3b70eba8b78bb5ef7d64f7e9" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# The same patches ZAIR applies, pinned to the revisions in its Cargo.lock.
+# Patches are not inherited from git dependencies. Without the `halo2_gadgets`
+# patch the circuit would be affected by CVE-2026-54496.
+[patch.crates-io]
+halo2_gadgets = { git = "https://github.com/equilibriumco/halo2", rev = "a06a5c496001bb9fc266d2df64c23a45d65c3bc5" }
+orchard = { git = "https://github.com/equilibriumco/orchard", rev = "e7a562b7d5eb81a3ca52cb33d1d3d8b40f5162ef" }
+sapling-crypto = { git = "https://github.com/equilibriumco/sapling-crypto", rev = "6ab01dd69adaa44d71ab86c21c2fece6ecc86e20" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+strip = "symbols"
+
+# Field arithmetic is unusably slow without optimisation.
+[profile.dev.package."*"]
+opt-level = 3

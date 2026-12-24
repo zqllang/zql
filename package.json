@@ -1,0 +1,16 @@
+{
+  "name": "zql",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*", "apps/*"],
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build:wasm": "bash scripts/build-wasm.sh",
+    "build:sdk": "npm run build -w @zql/sdk",
+    "build:web": "npm run build -w @zql/web",
+    "package": "bash scripts/package.sh",
+    "build": "npm run build:wasm && npm run build:sdk && npm run package && npm run build:web",
+    "dev": "npm run dev -w @zql/web",
+    "test": "npm test -w @zql/sdk && npm test -w @zql/web"
+  }
+}

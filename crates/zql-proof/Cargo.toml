@@ -1,0 +1,25 @@
+[package]
+name = "zql-proof"
+description = "ZQL proof artifacts: statement binding and verification. Builds for native and WebAssembly."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+zql-lang = { workspace = true }
+zair-core = { workspace = true }
+zair-orchard-proofs = { workspace = true, features = ["verify"] }
+blake2b_simd = "1.0.3"
+base64 = "0.22.1"
+halo2_proofs = { version = "0.3", default-features = false }
+incrementalmerkletree = { version = "0.8.2", features = ["legacy-api"] }
+hex = { version = "0.4", features = ["serde"] }
+orchard = { version = "0.11", default-features = false }
+pasta_curves = "0.5"
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = "2"
+
+[lints]
+workspace = true

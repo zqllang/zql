@@ -1,0 +1,14 @@
+target/
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+.env*
+.vercel
+/work/
+*.seed
+*.mnemonic
+/packages/sdk/wasm/
+/apps/web/public/downloads/
+/packages/sdk/LICENSE
+next-env.d.ts

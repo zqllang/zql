@@ -1,0 +1,77 @@
+export const metadata = { title: "Install" };
+
+# Install
+
+The `zql` command compiles queries, builds chain snapshots, generates proofs and verifies them.
+
+## Download the CLI
+
+There is a build for 64-bit Linux with glibc 2.34 or later (Ubuntu 22.04, Debian 12, Fedora 35 and newer). On other systems, [build from source](#build-from-source).
+
+- [zql-0.1.0-x86_64-linux.tar.gz](/downloads/zql-0.1.0-x86_64-linux.tar.gz)
+- [SHA256SUMS](/downloads/SHA256SUMS)
+
+```sh
+sha256sum --check --ignore-missing SHA256SUMS
+tar -xzf zql-0.1.0-x86_64-linux.tar.gz
+sudo install zql-0.1.0-x86_64-linux/zql /usr/local/bin/
+zql --version
+```
+
+## Build from source
+
+You need [rustup](https://rustup.rs), Git and a C compiler. The repository pins the Rust version, and rustup installs it on the first build. The build fetches ZAIR and the patched Zcash crates from GitHub at fixed commits.
+
+```sh
+git clone https://github.com/zqllang/zql
+cd zql
+cargo install --locked --path crates/zql-cli
+```
+
+The source is also available as an archive: [zql-0.1.0-source.tar.gz](/downloads/zql-0.1.0-source.tar.gz).
+
+## Check a query
+
+Save this as `query.zql`:
+
+```zql
+PROVE EXISTS note
+FROM zcash.orchard
+WHERE note.unspent = true;
+```
+
+```sh
+zql check query.zql
+```
+
+The output is the query in canonical form:
+
+```text
+ok: PROVE EXISTS note FROM zcash.orchard WHERE note.unspent = true;
+```
+
+## Verify a proof
+
+Verification needs no wallet, no keys and no network. Try it with [the example proof](/example-proof.json):
+
+```sh
+zql verify example-proof.json
+```
+
+## What you need to prove
+
+Generating a proof uses real chain data and a real wallet. There is no demo mode. You need:
+
+1. **A wallet with an unspent Orchard note.** The note must exist at the snapshot height. You need the 24-word seed phrase, or the 64-byte seed as hex. ZQL derives the standard ZIP 32 Orchard key for the account you choose.
+2. **The wallet birthday.** This is the block height of the wallet's first transaction, or any height before it. ZQL reads the chain from there to find your notes.
+3. **A snapshot.** Build it with [`zql snapshot build`](/docs/snapshots).
+4. **A lightwalletd server.** The default is `testnet.zec.rocks` or `zec.rocks`. You can use your own with `--lightwalletd`.
+
+Since the Ironwood upgrade, no new value can enter the Orchard pool. A wallet that never held Orchard funds cannot get an Orchard note now, so it cannot make this proof.
+
+```sh
+zql snapshot build --network testnet --height 4300000 --out snap
+zql prove query.zql --snapshot snap --birthday 4294400 --out proof.json
+```
+
+`zql prove` asks for the seed phrase without showing it. The phrase stays in that process. Read [what the server can see](/docs/security#what-the-lightwalletd-server-sees) before you prove with a wallet you care about.

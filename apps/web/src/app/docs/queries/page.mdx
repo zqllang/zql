@@ -1,0 +1,44 @@
+export const metadata = { title: "Supported queries" };
+
+# Supported queries
+
+One query can be proven today. The compiler rejects everything else with a reason.
+
+## Unspent Orchard note
+
+```zql
+PROVE EXISTS note
+FROM zcash.orchard
+WHERE note.unspent = true;
+```
+
+You can also write `note.unspent != false`, put the literal first, or add parentheses. All of these compile to the same query.
+
+A valid proof establishes that, at the snapshot block, the prover knew a spending key for an Orchard note where:
+
+- the note's commitment is in the Orchard note commitment tree, under the snapshot's root
+- the note's nullifier is not in the snapshot's set of published nullifiers
+- the spend authorizing key of that note signed this query, this snapshot and the challenge
+
+It does not establish:
+
+- **A balance.** The note can hold any value, including zero.
+- **That the note is still unspent.** The proof is about one block. The note can be spent in the next one.
+- **Who the prover is.** Whoever holds the key can make the proof.
+- **How many notes there are.** One note gives the same nullifier in every proof of the same statement, so a verifier can count distinct notes. Two proofs with different nullifiers can come from one person.
+
+For notes spent before the NU6.2 upgrade there is [one more limit](/docs/security#spends-before-nu6-2).
+
+## What the compiler rejects
+
+| Query part | Why |
+| --- | --- |
+| `note.value` | The circuit commits to the value but cannot compare it |
+| `note.height` | The circuit does not constrain when a note was received |
+| `ALL` | No circuit proves a statement about every note |
+| `COUNT`, `SUM` | No circuit aggregates over notes |
+| `zcash.sapling` | ZAIR's Sapling circuit needs a trusted setup, and none has been run for ZQL |
+| `zcash.ironwood` | ZAIR does not read or prove the Ironwood pool |
+| `note.unspent = false` | No circuit proves that a note was spent |
+
+These names are known to the type checker so that the error can say what is missing. They are not hidden features.

@@ -1,0 +1,86 @@
+export const metadata = { title: "Language" };
+
+# Language
+
+ZQL 0.1 has one statement, `PROVE`. It states a fact about shielded notes that you want to prove.
+
+## Grammar
+
+```text
+query      = "PROVE" quantifier entity "FROM" source [ "WHERE" predicate ] ";" ;
+quantifier = name ;
+entity     = name ;
+source     = path ;
+
+predicate  = and { "OR" and } ;
+and        = not { "AND" not } ;
+not        = "NOT" not | comparison ;
+comparison = operand [ ( "=" | "!=" | "<" | "<=" | ">" | ">=" ) operand ] ;
+operand    = path | literal | "(" predicate ")" ;
+
+path       = name { "." name } ;
+literal    = "TRUE" | "FALSE" | integer | string ;
+```
+
+- Keywords and quantifiers ignore case. Sources, entities and fields are lower case.
+- `--` starts a comment that runs to the end of the line.
+- Integers are unsigned 64-bit and may contain underscores: `100_000`.
+- Strings use single quotes.
+- The semicolon is required. A file holds exactly one query.
+
+`AT`, `GROUP`, `HAVING`, `LIMIT`, `ORDER` and `REVEAL` are reserved. Using one is an error.
+
+## Types
+
+| Type | Used for |
+| --- | --- |
+| `Bool` | `note.unspent`, `true`, `false`, and every comparison |
+| `Amount` | `note.value`, in zatoshis |
+| `BlockHeight` | `note.height` |
+| `Integer` | Number literals. They can be compared with `Amount` and `BlockHeight` |
+| `String` | Text literals |
+
+`WHERE` needs a `Bool`. The operators `<`, `<=`, `>` and `>=` need numbers.
+
+## From query to circuit
+
+The compiler works in four phases: lexer, parser, type checker, and planner. The planner matches the checked query to a circuit that proves exactly that query. If there is no such circuit, compilation fails. The compiler never proves a weaker statement than the one you wrote.
+
+A successful plan has a canonical text. Two spellings of the same query have the same canonical text, and that text is what a proof commits to.
+
+## Errors
+
+Error codes are stable.
+
+| Code | Meaning |
+| --- | --- |
+| `ZQL101` | Unexpected character |
+| `ZQL102` | String is not closed |
+| `ZQL103` | Invalid number |
+| `ZQL201` | Unexpected token |
+| `ZQL202` | Missing semicolon |
+| `ZQL203` | More than one statement |
+| `ZQL204` | Predicate is too deep or too long |
+| `ZQL301` | Unknown source |
+| `ZQL302` | Unknown entity |
+| `ZQL303` | Unknown field |
+| `ZQL401` | Types do not match |
+| `ZQL402` | Operator is not defined for the type |
+| `ZQL403` | `WHERE` is not a `Bool` |
+| `ZQL501` | Quantifier cannot be proven, or does not exist |
+| `ZQL502` | Source cannot be proven |
+| `ZQL503` | Field cannot be proven |
+| `ZQL504` | No circuit for this predicate |
+| `ZQL505` | `WHERE` is missing |
+| `ZQL506` | Reserved clause |
+
+Errors point at the exact source text:
+
+```text
+error[ZQL503]: `note.value` cannot be used in a proof yet
+ --> query.zql:3:7
+  |
+3 | WHERE note.value >= 100000;
+  |       ^^^^^^^^^^
+  = help: the circuit commits to the value but cannot compare it
+```

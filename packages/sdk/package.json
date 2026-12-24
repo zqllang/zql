@@ -1,0 +1,21 @@
+{
+  "name": "@zql/sdk",
+  "version": "0.1.0",
+  "description": "Compile ZQL queries and verify ZQL proofs in the browser and Node.js",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./node": { "types": "./dist/node.d.ts", "default": "./dist/node.js" },
+    "./zql.wasm": "./wasm/zql_bg.wasm"
+  },
+  "files": ["dist", "wasm"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "typescript": "^5.9"
+  }
+}

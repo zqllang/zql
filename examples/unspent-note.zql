@@ -1,0 +1,4 @@
+-- Prove control of at least one unspent note in the Orchard pool.
+PROVE EXISTS note
+FROM zcash.orchard
+WHERE note.unspent = true;

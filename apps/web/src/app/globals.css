@@ -1,0 +1,408 @@
+:root {
+  --bg: #121212;
+  --bg-deep: #0c0c0b;
+  --surface: #191917;
+  --line: #2c2a26;
+  --line-strong: #45413a;
+  --text: #f4ecdd;
+  --muted: #aaa191;
+  --gold: #f4b728;
+  --error: #f0785a;
+
+  --sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --mono: var(--font-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --gutter: clamp(20px, 5vw, 72px);
+  --cut: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  color: var(--text);
+  font: 400 17px/1.6 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+h1,
+h2,
+h3,
+p,
+pre,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  font-variant-ligatures: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.skip {
+  position: absolute;
+  left: -999px;
+  z-index: 20;
+  padding: 10px 16px;
+  background: var(--gold);
+  color: var(--bg);
+}
+
+.skip:focus {
+  left: 12px;
+  top: 12px;
+}
+
+/* Buttons take their two cut corners from the logo. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  background: var(--gold);
+  color: #15120a;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(9px 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%, 0 9px);
+  transition: background-color 0.18s;
+}
+
+.button:hover:not(:disabled) {
+  background: #ffcb52;
+}
+
+.button:focus-visible {
+  outline-offset: -5px;
+  outline-color: var(--bg);
+}
+
+.button.quiet {
+  background: #2a2824;
+  color: var(--text);
+}
+
+.button.quiet:hover:not(:disabled) {
+  background: #3a3731;
+}
+
+.button.quiet:focus-visible {
+  outline-color: var(--gold);
+}
+
+.button:disabled {
+  opacity: 0.5;
+}
+
+.button.small {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+
+.link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--line-strong);
+  transition: text-decoration-color 0.18s;
+}
+
+.link:hover {
+  text-decoration-color: var(--gold);
+}
+
+/* Header */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.header .wrap {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  height: 64px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+
+.brand svg {
+  width: 25px;
+  color: var(--gold);
+}
+
+.header nav {
+  display: flex;
+  gap: clamp(16px, 3vw, 32px);
+}
+
+.header nav a {
+  position: relative;
+  padding: 8px 0;
+  color: var(--muted);
+  font-size: 15px;
+  text-decoration: none;
+  transition: color 0.18s;
+}
+
+.header nav a::after {
+  position: absolute;
+  right: 0;
+  bottom: 4px;
+  left: 0;
+  height: 1px;
+  background: var(--gold);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.36s var(--ease);
+}
+
+.header nav a:hover,
+.header nav a[aria-current] {
+  color: var(--text);
+}
+
+.header nav a:hover::after,
+.header nav a[aria-current]::after {
+  transform: none;
+}
+
+/* Footer */
+.footer {
+  margin-top: clamp(96px, 14vw, 180px);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.footer .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 32px 64px;
+  padding-block: 48px;
+}
+
+.footer p {
+  max-width: 46ch;
+}
+
+.footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 0;
+  list-style: none;
+}
+
+/* Code */
+.tok-keyword {
+  color: var(--gold);
+}
+
+.tok-constant,
+.tok-number {
+  color: #ffd98a;
+}
+
+.tok-comment {
+  color: #8d8577;
+}
+
+.tok-string {
+  color: #d9c7a0;
+}
+
+.code {
+  overflow-x: auto;
+  padding: 18px 20px;
+  border-left: 2px solid var(--gold);
+  background: var(--surface);
+  font-size: 14px;
+  line-height: 1.7;
+  tab-size: 2;
+}
+
+.code code {
+  font-size: inherit;
+}
+
+.window {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-deep);
+}
+
+/* Motion: a short rise and fade, once, with optional stagger. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  background: var(--gold);
+  vertical-align: text-bottom;
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: rise 0.7s var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 80ms);
+  }
+
+  /* Content is only hidden once the script that reveals it is running. */
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  .js .reveal.shown {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s var(--ease),
+      transform 0.6s var(--ease);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 560px) {
+  body {
+    font-size: 16px;
+  }
+
+  .header .wrap {
+    gap: 16px;
+  }
+
+  .brand span,
+  .github span {
+    display: none;
+  }
+
+  .github {
+    padding: 0 10px;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

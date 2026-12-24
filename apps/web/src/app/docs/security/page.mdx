@@ -1,0 +1,42 @@
+export const metadata = { title: "Security and limits" };
+
+# Security and limits
+
+ZQL has not been audited. Neither has ZAIR, the proof system it uses. Do not rely on it to protect funds or to make decisions you cannot undo.
+
+## Cryptography
+
+ZQL does not define its own proof system. It uses [ZAIR](https://github.com/equilibriumco/zair) by Equilibrium, pinned to one commit, for note scanning, the Orchard claim circuit, proving, signing and verification. The circuit uses Halo 2, which has no trusted setup.
+
+ZQL adds the language, the snapshot format and the way a statement is [bound to a proof](/docs/verification#how-a-proof-is-bound-to-its-query). That binding uses ZAIR's public inputs and has not been reviewed by anyone outside this project.
+
+## Your seed phrase
+
+- Only `zql prove` reads it. It is kept in memory, wiped after use and never written or sent.
+- This website, the SDK and `zql verify` never need it. If a page asks for your seed phrase to make a ZQL proof, it is an attack.
+- ZQL needs the spending key because the proof includes a spend authorization signature. It does not create or send transactions.
+
+## What the lightwalletd server sees
+
+`zql prove` downloads compact blocks and finds your notes locally. It does not send keys or addresses. The server does see your IP address and the first block you ask for, which is your wallet birthday. Run your own server, or pass an earlier birthday, if that matters to you.
+
+The server also supplies the chain data. ZQL checks the note commitment root and the number of nullifiers, but a server could still send wrong nullifier values. A snapshot built that way has a different gap root, so compare the root with one built from another server before you trust it.
+
+## Spends before NU6.2
+
+The original Orchard circuit had a missing constraint, published as [CVE-2026-54496](https://app.opencve.io/cve/CVE-2026-54496). The NU6.2 upgrade fixed it at mainnet block 3,364,600 and testnet block 4,052,000. ZQL uses the fixed circuit code.
+
+Before the fix, a spend could publish a wrong nullifier. If someone did that, the note's correct nullifier is missing from the chain, and the note can still be proven unspent. So `note.unspent = true` means exactly this: the note's correct nullifier is not among the nullifiers published up to the snapshot.
+
+## Orchard is closed to new value
+
+The Ironwood upgrade (NU6.3) made Orchard spend-only, at mainnet block 3,428,143 and testnet block 4,134,000. Funds can leave Orchard and change can return to its owner, but no new value can enter. ZQL can prove notes that are still there. It cannot prove Ironwood notes, because ZAIR does not support that pool.
+
+## What has been tested
+
+- Snapshots and proofs were made from the real testnet, at blocks 4,300,000 and 4,780,000.
+- The proof for block 4,780,000 was also accepted by ZAIR's own command-line verifier.
+- Proofs with a changed query, snapshot, challenge, key, signature or proof byte are rejected.
+- Mainnet has not been tested.
+
+The example proof on this site uses a note that belongs to a published BIP 39 test phrase. Anyone can use that wallet, so the proof demonstrates the software and nothing about its owner.

@@ -1,0 +1,77 @@
+export const metadata = { title: "Proof verification" };
+
+# Proof verification
+
+A proof file is JSON and everything in it is public. Verifying it takes no keys and no network.
+
+## Three ways to verify
+
+- [In the browser](/verify). The file stays on your device.
+- `zql verify proof.json`
+- `zql.verify(text)` in the [SDK](/docs/sdk)
+
+All three run the same Rust code.
+
+## What is checked
+
+The verifier rejects the file at the first check that fails.
+
+1. The file is at most 256 KB, matches format version 1 exactly and has no unknown fields.
+2. The query compiles, and it is already in canonical form.
+3. The challenge is the one you expect, if you gave one.
+4. The snapshot is one that you trust, with every field equal.
+5. The Halo 2 proof is valid for this statement.
+6. The spend authorization signature is valid for this proof, statement and challenge.
+
+## How a proof is bound to its query
+
+The verifier computes a statement digest: BLAKE2b-256 over the language version, the canonical query, the network, the height, the block hash, the note commitment root and the nullifier gap root. Each field is prefixed with its length.
+
+The digest is used twice:
+
+- The first 160 bits become a constant of the circuit. A different query or snapshot has a different verifying key, so the proof does not verify for it.
+- The full digest and the challenge are signed with the randomized spend authorizing key that the circuit ties to the note.
+
+Editing the query, the snapshot or the challenge in a proof file therefore makes it invalid.
+
+## Use a challenge
+
+A proof without a challenge can be copied. Whoever gets the file can present it as their own. If you want to know that the person in front of you made the proof, send them random text and require it:
+
+```sh
+# Verifier
+openssl rand -hex 16
+
+# Prover
+zql prove query.zql --snapshot snap --birthday 4294400 --challenge 5f0c...
+
+# Verifier
+zql verify proof.json --challenge 5f0c...
+```
+
+Use each challenge once. Include your own domain name in it, so that a proof made for another site cannot be passed on to you.
+
+`zql verify` without `--challenge` shows the challenge in the file and says that it was not checked.
+
+## The nullifier
+
+Each proof has a nullifier that depends on the note and the statement. The same note gives the same nullifier for the same query and snapshot, even with a different challenge. Store it if one note may be used only once.
+
+It differs from the note's real Zcash nullifier, and proofs about different snapshots have unrelated nullifiers.
+
+## File format
+
+| Field | Contents |
+| --- | --- |
+| `format`, `version` | `"zql-proof"`, `1` |
+| `language` | ZQL version, `"0.1"` |
+| `query` | Canonical query |
+| `snapshot` | The [snapshot manifest](/docs/snapshots#contents) |
+| `challenge` | Signed text. Absent if there was none |
+| `proof.zkproof` | Halo 2 proof |
+| `proof.rk` | Randomized spend validating key |
+| `proof.cv` | Commitment to the note value |
+| `proof.nullifier` | Statement nullifier |
+| `proof.spend_auth_sig` | Signature by `rk` |
+
+Byte strings are lower-case hex.

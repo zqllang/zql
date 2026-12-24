@@ -1,0 +1,263 @@
+/* The left edge lines up with `.wrap`; the texture runs to the right edge. */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  min-height: min(calc(100dvh - 65px), 780px);
+  border-bottom: 1px solid var(--line);
+}
+
+.intro {
+  align-self: center;
+  padding: 56px clamp(32px, 4vw, 64px) 56px
+    max(var(--gutter), calc((100vw - 1320px) / 2 + var(--gutter)));
+}
+
+.intro h1 {
+  font-size: clamp(44px, 5.4vw, 84px);
+  letter-spacing: -0.055em;
+  line-height: 0.95;
+}
+
+.intro p {
+  margin-top: 28px;
+}
+
+.intro p,
+.lead {
+  max-width: 48ch;
+  color: var(--muted);
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 48px clamp(20px, 3.5vw, 56px);
+  overflow: hidden;
+  border-left: 1px solid var(--line);
+}
+
+.texture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage > :last-child {
+  position: relative;
+}
+
+.section {
+  padding-top: clamp(96px, 13vw, 184px);
+}
+
+.section h2 {
+  font-size: clamp(34px, 4.6vw, 64px);
+}
+
+.section .lead {
+  margin-top: 24px;
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: 48px clamp(40px, 8vw, 128px);
+}
+
+/* The rail draws itself from step to step as the list comes into view. */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-top: clamp(48px, 6vw, 80px);
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  position: relative;
+  padding: 36px 32px 0 0;
+}
+
+.steps li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 11px;
+  height: 11px;
+  background: var(--gold);
+  clip-path: polygon(4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%, 0 4px);
+  content: "";
+}
+
+.steps li:not(:last-child)::after {
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  left: 19px;
+  height: 1px;
+  background: var(--line-strong);
+  content: "";
+  transform-origin: left;
+}
+
+.steps h3 {
+  font-size: 26px;
+}
+
+.steps p {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.steps .where {
+  margin-top: 8px;
+  color: var(--text);
+  font-size: 15px;
+}
+
+.disclosure {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.disclosure th,
+.disclosure td {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 400;
+}
+
+.disclosure thead th {
+  padding-top: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.disclosure :is(td, th):last-child {
+  width: 140px;
+  text-align: right;
+}
+
+.disclosure tr[data-shown="true"] td {
+  color: var(--gold);
+}
+
+.disclosure tr[data-shown="false"] td {
+  color: var(--muted);
+}
+
+.supported {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 32px clamp(32px, 6vw, 96px);
+}
+
+.supported pre {
+  overflow-x: auto;
+  font-size: clamp(16px, 2vw, 26px);
+  line-height: 1.5;
+}
+
+.rejected {
+  margin-top: 48px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.rejected li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 8px clamp(40px, 8vw, 128px);
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.rejected li > span {
+  color: var(--muted);
+}
+
+.rejected code span {
+  color: var(--gold);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global(.js) .steps li:not(:last-child)::after {
+    transform: scaleX(0);
+  }
+
+  :global(.js) .steps li:global(.shown)::after {
+    transform: none;
+    transition: transform 0.9s var(--ease);
+    transition-delay: calc(var(--i) * 220ms + 200ms);
+  }
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+
+  .intro {
+    padding: 40px var(--gutter);
+  }
+
+  .split,
+  .supported {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .steps li {
+    padding: 0 0 44px 36px;
+  }
+
+  .steps li::before {
+    top: 8px;
+  }
+
+  .steps li:not(:last-child)::after {
+    top: 27px;
+    right: auto;
+    bottom: 0;
+    left: 5px;
+    width: 1px;
+    height: auto;
+    transform-origin: top;
+  }
+
+  .stage {
+    padding-block: 36px;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .rejected li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: no-preference) {
+  :global(.js) .steps li:not(:last-child):not(:global(.shown))::after {
+    transform: scaleY(0);
+  }
+}

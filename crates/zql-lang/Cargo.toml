@@ -1,0 +1,13 @@
+[package]
+name = "zql-lang"
+description = "Lexer, parser, type checker and compiler for the ZQL query language"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+
+[lints]
+workspace = true

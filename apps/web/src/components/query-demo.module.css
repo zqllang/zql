@@ -1,0 +1,123 @@
+.demo {
+  width: 100%;
+  max-width: 720px;
+  text-align: left;
+}
+
+.examples {
+  display: flex;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.examples button {
+  position: relative;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  white-space: nowrap;
+  transition: color 0.18s;
+}
+
+.examples button::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--gold);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.36s var(--ease);
+}
+
+.examples button:hover,
+.examples button[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.examples button[aria-pressed="true"]::after {
+  transform: none;
+}
+
+.examples button:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The textarea lies exactly over the highlighted text. */
+.editor {
+  display: grid;
+  overflow-x: auto;
+}
+
+.editor pre,
+.editor textarea {
+  grid-area: 1 / 1;
+  min-height: 158px;
+  margin: 0;
+  padding: 26px 24px;
+  border: 0;
+  font: 400 clamp(14px, 1.5vw, 18px) / 1.75 var(--mono);
+  font-variant-ligatures: none;
+  letter-spacing: 0;
+  white-space: pre;
+}
+
+.editor textarea {
+  overflow: hidden;
+  background: none;
+  color: transparent;
+  caret-color: var(--gold);
+  resize: none;
+}
+
+.editor textarea::selection {
+  background: rgb(244 183 40 / 0.3);
+  color: transparent;
+}
+
+.editor textarea:focus-visible {
+  outline-offset: -4px;
+}
+
+.output {
+  min-height: 98px;
+  padding: 18px 24px;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 15px;
+}
+
+.output p {
+  color: var(--muted);
+  animation: rise 0.36s var(--ease) both;
+}
+
+.output strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.output .error strong {
+  color: var(--error);
+}
+
+.output .error {
+  color: var(--text);
+}
+
+.output span {
+  display: block;
+  color: var(--muted);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

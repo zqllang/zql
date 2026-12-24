@@ -1,0 +1,59 @@
+export const metadata = { title: "Snapshots" };
+
+# Snapshots
+
+A snapshot fixes the chain state a proof is about. It commits to every Orchard note created, and every Orchard note spent, up to one block.
+
+## Contents
+
+| Field | Meaning |
+| --- | --- |
+| `network` | `mainnet` or `testnet` |
+| `height`, `block_hash`, `block_time` | The block |
+| `note_commitment_root` | Root of the Orchard note commitment tree. This is a consensus value |
+| `nullifier_gap_root` | Root of a Merkle tree over the gaps between published nullifiers |
+| `nullifier_count` | Number of published nullifiers |
+| `nullifier_set_hash` | BLAKE2b-256 of the sorted nullifier file |
+
+The gap tree is how ZAIR proves absence. Published nullifiers are sorted, and each leaf covers the open range between two neighbours. A nullifier that lies strictly inside a gap has not been published.
+
+## Build one
+
+```sh
+zql snapshot build --network testnet --height 4300000 --out snap
+```
+
+The command reads every block since Orchard activated. On testnet this takes a few minutes with a fast server. Public servers may slow down heavy users, so it can take much longer. A connection that goes silent is replaced automatically. Choose a height at least 100 blocks below the tip, so that a reorganization cannot remove it.
+
+It fails if the number of nullifiers differs from the number of note commitments at that block. Each Orchard action publishes one of each, so a server that leaves out actions is caught.
+
+The directory contains:
+
+| File | Contents |
+| --- | --- |
+| `snapshot.json` | The manifest above. Give this to verifiers |
+| `orchard-nullifiers.bin` | Sorted nullifiers, 32 bytes each |
+| `orchard-gap-tree.bin` | The gap tree, used to prove faster |
+
+## Check one
+
+```sh
+zql snapshot verify snap
+```
+
+This recomputes the gap root from the nullifier file. It also recomputes the note commitment root from the chain and compares the block hash, the block time and the nullifier count.
+
+## Trust
+
+A verifier must decide which snapshots to accept. The proof itself cannot help: anyone can invent chain state and prove something about it.
+
+- `zql verify`, the SDK and this website accept a short list of **pinned snapshots** by default. `zql snapshot list` prints it.
+- `zql verify --snapshot snapshot.json` accepts that manifest instead.
+
+The note commitment root can be compared with any Zcash node. The gap root cannot, because Zcash blocks do not contain it. To check it, build the snapshot yourself. The result is deterministic, so you must get the same `snapshot.json`.
+
+The pinned snapshots in this release are testnet blocks 4,300,000 and 4,780,000.
+
+## Mainnet
+
+`--network mainnet` runs the same code, but no mainnet snapshot has been built or tested for this release and none is pinned. Mainnet has far more Orchard actions than testnet, so expect a long download and several gigabytes of disk and memory.

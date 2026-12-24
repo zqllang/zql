@@ -1,0 +1,26 @@
+[
+  {
+    "network": "testnet",
+    "height": 4300000,
+    "block_hash": "00003c9c59220029b25e0b72b5f88ca1d8b40893df56318cdea3b274172d7635",
+    "block_time": 1787627283,
+    "orchard": {
+      "note_commitment_root": "3bcfac587df4bb877c5514012b2693d1b819c3701eb34958ed3640f5fd179b33",
+      "nullifier_gap_root": "171566518b0c67bf93708744f3c80df3f10ebfb93817d90ea744625e1963d82a",
+      "nullifier_count": 248737,
+      "nullifier_set_hash": "a1d8e10552db4b535f192959e7038234a6526618aacfec47b799c49d4c241ad1"
+    }
+  },
+  {
+    "network": "testnet",
+    "height": 4780000,
+    "block_hash": "00000b3323337c6855ab20d5adf235dc6874ae1443c3858114f414b0ac426e77",
+    "block_time": 1798124060,
+    "orchard": {
+      "note_commitment_root": "a74aa2bacfebb010279023e5aafc74d809cac73d2bd01445a9003494525f6b11",
+      "nullifier_gap_root": "ff0e38eb1ccf5367bb6b210639eb2c477a3b593b884180b8ee223ce0b943a427",
+      "nullifier_count": 252994,
+      "nullifier_set_hash": "182f19f4c8591d0832fd77e0bffa14f678737d3f88bbbabeb21c6c14c2397943"
+    }
+  }
+]

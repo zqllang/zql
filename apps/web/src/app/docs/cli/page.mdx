@@ -1,0 +1,68 @@
+export const metadata = { title: "CLI" };
+
+# CLI
+
+`zql` exits with 0 on success and 1 on failure. An invalid query or proof is a failure. Wrong arguments exit with 2.
+
+## zql check
+
+Compile a query without proving anything.
+
+```sh
+zql check query.zql
+echo "PROVE EXISTS note FROM zcash.orchard WHERE note.unspent = true;" | zql check -
+```
+
+`--json` prints the plan and the diagnostics as JSON.
+
+## zql snapshot
+
+```sh
+zql snapshot build --network testnet --height 4300000 --out snap
+zql snapshot verify snap
+zql snapshot list
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--network` | `mainnet` or `testnet` |
+| `--height` | Last block to include |
+| `--out` | Directory to create |
+| `--lightwalletd` | Server URL |
+| `--streams` | Parallel connections, 1 to 16. The default is 8 |
+
+See [Snapshots](/docs/snapshots).
+
+## zql prove
+
+```sh
+zql prove query.zql --snapshot snap --birthday 4294400 --challenge "login 7f3a" --out proof.json
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--snapshot` | Directory written by `zql snapshot build` |
+| `--birthday` | Height of the wallet's first transaction. A birthday that is too late misses notes |
+| `--seed-file` | File with the seed phrase or hex seed. Without it, `zql` prompts and does not show what you type |
+| `--account` | ZIP 32 account. The default is 0 |
+| `--challenge` | Text from the verifier, up to 256 bytes |
+| `--lightwalletd` | Server URL |
+| `--out` | Proof file. The default is `proof.json` |
+
+The command finds your notes, proves one of them, verifies the result and only then writes the file. If the wallet has no unspent Orchard note at the snapshot, it fails and writes nothing.
+
+There is no option to pass the seed as an argument, because other programs can read command lines. BIP 39 passphrases are not supported. Use the hex seed if your wallet has one.
+
+## zql verify
+
+```sh
+zql verify proof.json --challenge "login 7f3a"
+```
+
+| Option | Meaning |
+| --- | --- |
+| `--challenge` | Fail unless the proof answers exactly this text |
+| `--snapshot` | Accept this manifest instead of the pinned snapshots |
+| `--json` | Print the claim as JSON |
+
+This command never uses the network.

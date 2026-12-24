@@ -6,10 +6,10 @@ export const metadata = { title: "SDK" };
 
 ## Install
 
-The package is not on npm yet. Download [zql-sdk-0.1.0.tgz](/downloads/zql-sdk-0.1.0.tgz) and install the file:
+The package is not on npm yet. Download [zql-sdk-0.2.0.tgz](/downloads/zql-sdk-0.2.0.tgz) and install the file:
 
 ```sh
-npm install ./zql-sdk-0.1.0.tgz
+npm install ./zql-sdk-0.2.0.tgz
 ```
 
 ## Verify a proof in Node.js
@@ -24,7 +24,8 @@ const result = zql.verify(await readFile("proof.json", "utf8"), {
 });
 
 if (result.status === "valid") {
-  console.log(result.claim.snapshot.height, result.claim.nullifier);
+  // `min_value` is in zatoshis, or null if the query has no minimum.
+  console.log(result.claim.min_value, result.claim.snapshot.height);
 } else {
   console.error(result.message);
 }
@@ -38,7 +39,7 @@ if (result.status === "valid") {
 | `untrusted-snapshot` | The proof was not checked, because you do not trust its snapshot |
 | `invalid` | A check failed. `message` says which one |
 
-Treat everything except `valid` as a rejection.
+Treat everything except `valid` as a rejection. A valid proof can still be about something you did not ask for, so also check `claim.query` or `claim.min_value`, and `claim.snapshot`.
 
 ## Verify in a browser
 

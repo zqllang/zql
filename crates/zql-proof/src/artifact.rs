@@ -3,6 +3,7 @@ use thiserror::Error;
 use zql_lang::LANGUAGE_VERSION;
 
 use crate::snapshot::Snapshot;
+use crate::value_bound::ValueBound;
 
 pub const FORMAT: &str = "zql-proof";
 pub const FORMAT_VERSION: u32 = 1;
@@ -44,6 +45,9 @@ pub struct Proof {
     pub nullifier: [u8; 32],
     #[serde(with = "hex::serde")]
     pub spend_auth_sig: [u8; 64],
+    /// Present exactly when the query has a lower bound on the note value.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub value_bound: Option<ValueBound>,
 }
 
 #[derive(Debug, Error)]

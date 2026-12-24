@@ -1,0 +1,6 @@
+-- Prove control of an unspent note worth at least 0.1 ZEC.
+-- Amounts are in zatoshis: 1 ZEC is 100_000_000.
+PROVE EXISTS note
+FROM zcash.orchard
+WHERE note.unspent = true
+  AND note.value >= 10_000_000;

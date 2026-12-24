@@ -109,7 +109,7 @@ pub const NOTE_FIELDS: [Field; 3] = [
     Field {
         name: "value",
         ty: Type::Amount,
-        support: Support::Unsupported("the circuit commits to the value but cannot compare it"),
+        support: Support::Provable,
     },
     Field {
         name: "height",

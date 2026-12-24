@@ -10,6 +10,8 @@ ZQL does not define its own proof system. It uses [ZAIR](https://github.com/equi
 
 ZQL adds the language, the snapshot format and the way a statement is [bound to a proof](/docs/verification#how-a-proof-is-bound-to-its-query). That binding uses ZAIR's public inputs and has not been reviewed by anyone outside this project.
 
+[Minimum values](/docs/verification#how-a-minimum-value-is-proven) combine a ZAIR proof with the Action circuit and binding signature from Zcash's `orchard` library. Those two parts are unchanged. Combining them with a ZAIR proof is ZQL's own design and has not been reviewed outside this project either.
+
 ## Your seed phrase
 
 - Only `zql prove` reads it. It is kept in memory, wiped after use and never written or sent.
@@ -36,6 +38,7 @@ The Ironwood upgrade (NU6.3) made Orchard spend-only, at mainnet block 3,428,143
 
 - Snapshots and proofs were made from the real testnet, at blocks 4,300,000 and 4,780,000.
 - The proof for block 4,780,000 was also accepted by ZAIR's own command-line verifier.
+- Value proofs from a prover that lies about the amount are rejected: a note that is too small, a negative rest, and a proof taken from a larger note.
 - Proofs with a changed query, snapshot, challenge, key, signature or proof byte are rejected.
 - Mainnet has not been tested.
 

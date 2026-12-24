@@ -33,19 +33,48 @@ const STEPS = [
 ];
 
 const DISCLOSURE = [
-  { item: "The query", shown: true },
+  { item: "The query, with any minimum value", shown: true },
   { item: "Network, block and snapshot roots", shown: true },
   { item: "A nullifier for this statement only", shown: true },
   { item: "The challenge, if one was set", shown: true },
   { item: "Which note was used", shown: false },
-  { item: "The note's value", shown: false },
+  { item: "The note's exact value", shown: false },
   { item: "Your address and viewing keys", shown: false },
   { item: "The note's real Zcash nullifier", shown: false },
 ];
 
+const OPTIONS = [
+  {
+    send: "A screenshot",
+    learns: "Whatever is on the screen",
+    faked: "Yes, in a minute",
+  },
+  {
+    send: "A viewing key",
+    learns: "Your balance and your payment history",
+    faked: "It could be someone else's",
+  },
+  {
+    send: "A ZQL proof",
+    learns: "That you control a note of at least 5 ZEC",
+    faked: "No, if the seller picks the text you sign",
+  },
+];
+
+const SUPPORTED = `-- Any unspent note
+PROVE EXISTS note
+FROM zcash.orchard
+WHERE note.unspent = true;
+
+-- An unspent note of at least 5 ZEC
+PROVE EXISTS note
+FROM zcash.orchard
+WHERE note.unspent = true
+  AND note.value >= 500_000_000;`;
+
 const REJECTED = [
-  { code: "WHERE note.value >= 100000", reason: "The circuit commits to the value but cannot compare it." },
-  { code: "PROVE COUNT note", reason: "No circuit aggregates over notes." },
+  { code: "AND note.value <= 100", reason: "Only a minimum can be proven, not a maximum." },
+  { code: "PROVE SUM note", reason: "No circuit adds up several notes. A proof covers one." },
   { code: "FROM zcash.sapling", reason: "The available circuit needs a trusted setup that has not been run." },
   { code: "FROM zcash.ironwood", reason: "The proof system does not read this pool yet." },
 ];
@@ -79,6 +108,60 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className={`wrap ${styles.section} ${styles.split}`}>
+        <div className="reveal">
+          <h2>Check a real proof</h2>
+          <p className={styles.lead}>
+            Someone proved that a Zcash testnet note holds at least 0.1 TAZ, the testnet coin. The
+            exact amount is not in the file. Verify it here, then try to pass it off as ten times
+            more.
+          </p>
+          <p className={styles.lead}>
+            It was made with the ZQL command line and a published test wallet.{" "}
+            <Link className="link" href="/verify">
+              Verify your own file
+            </Link>
+          </p>
+        </div>
+        <div className="reveal" style={order(1)}>
+          <ExampleCheck />
+        </div>
+      </section>
+
+      <section className={`wrap ${styles.section}`}>
+        <div className={`reveal ${styles.useCase}`}>
+          <h2>Show you can pay without opening your wallet</h2>
+          <p className={styles.lead}>
+            You are buying something for 5 ZEC and the seller wants to know you have it. There are
+            three ways to show them.
+          </p>
+        </div>
+        <div className={`reveal ${styles.scroll}`} data-native-scroll tabIndex={0}>
+          <table className={styles.options}>
+            <thead>
+              <tr>
+                <th scope="col">You send</th>
+                <th scope="col">The seller learns</th>
+                <th scope="col">Can it be faked?</th>
+              </tr>
+            </thead>
+            <tbody>
+              {OPTIONS.map(({ send, learns, faked }) => (
+                <tr key={send}>
+                  <th scope="row">{send}</th>
+                  <td data-label="The seller learns">{learns}</td>
+                  <td data-label="Can it be faked?">{faked}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className={`reveal ${styles.lead}`}>
+          The proof covers one Orchard note at one block. It does not lock the coins, so you could
+          still spend them afterwards.
+        </p>
+      </section>
+
       <section className={`wrap ${styles.section}`}>
         <h2 className="reveal">From query to proof</h2>
         <ol className={styles.steps}>
@@ -97,7 +180,8 @@ export default function HomePage() {
           <h2>What the verifier learns</h2>
           <p className={styles.lead}>
             A proof file is public. It says that its maker controls an Orchard note that was unspent
-            at one block. It does not say how much the note holds, and a note can hold zero.
+            at one block. If the query sets a minimum, it also says that the note holds at least that
+            much.
           </p>
         </div>
         <table className={`reveal ${styles.disclosure}`} style={order(1)}>
@@ -118,35 +202,19 @@ export default function HomePage() {
         </table>
       </section>
 
-      <section className={`wrap ${styles.section} ${styles.split}`}>
-        <div className="reveal">
-          <h2>Check a real one</h2>
-          <p className={styles.lead}>
-            This proof was generated by the CLI from a note on the Zcash testnet, using a published
-            test wallet. Your browser does the full verification.
-          </p>
-          <p className={styles.lead}>
-            <Link className="link" href="/verify">
-              Verify your own file
-            </Link>
-          </p>
-        </div>
-        <div className="reveal" style={order(1)}>
-          <ExampleCheck />
-        </div>
-      </section>
-
       <section className={`wrap ${styles.section}`}>
         <div className={`reveal ${styles.supported}`}>
-          <h2>One query works today</h2>
+          <div>
+            <h2>What you can prove today</h2>
+            <p className={styles.lead}>
+              Two kinds of query. The compiler knows more of the language than it can prove, and
+              anything without a circuit is an error that says why.
+            </p>
+          </div>
           <pre>
-            <Zql>{"PROVE EXISTS note\nFROM zcash.orchard\nWHERE note.unspent = true;"}</Zql>
+            <Zql>{SUPPORTED}</Zql>
           </pre>
         </div>
-        <p className={`reveal ${styles.lead}`}>
-          The compiler knows more of the language than it can prove. Anything without a circuit is an
-          error that says why.
-        </p>
         <ul className={styles.rejected}>
           {REJECTED.map(({ code, reason }, index) => (
             <li key={code} className="reveal" style={order(index)}>

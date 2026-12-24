@@ -5,10 +5,10 @@ import { test } from "node:test";
 import { loadZql } from "../dist/node.js";
 
 const zql = await loadZql();
-const proof = await readFile(
-  new URL("../../../crates/zql-proof/tests/fixtures/testnet-4300000.json", import.meta.url),
-  "utf8",
-);
+const fixture = (name) =>
+  readFile(new URL(`../../../crates/zql-proof/tests/fixtures/${name}.json`, import.meta.url), "utf8");
+const proof = await fixture("testnet-4300000");
+const minValueProof = await fixture("testnet-4300000-min-value");
 const edited = (edit) => {
   const artifact = JSON.parse(proof);
   edit(artifact);
@@ -19,6 +19,14 @@ test("compiles the supported query", () => {
   const result = zql.compile("prove exists note from zcash.orchard where note.unspent = true;");
   assert.equal(result.ok, true);
   assert.equal(result.plan, "orchard-unspent-note-exists");
+});
+
+test("compiles a minimum value", () => {
+  const result = zql.compile(
+    "PROVE EXISTS note FROM zcash.orchard WHERE note.unspent = true AND note.value > 9_999_999;",
+  );
+  assert.equal(result.plan, "orchard-unspent-note-with-min-value");
+  assert.match(result.canonical, /AND note\.value >= 10000000;$/);
 });
 
 test("locates diagnostics", () => {
@@ -32,6 +40,15 @@ test("verifies a real proof", () => {
   const result = zql.verify(proof, { challenge: "zql end-to-end test" });
   assert.equal(result.status, "valid");
   assert.equal(result.claim.snapshot.height, 4_300_000);
+  assert.equal(result.claim.min_value, null);
+});
+
+test("verifies a real minimum value and rejects a larger one", () => {
+  const result = zql.verify(minValueProof, { challenge: "zql minimum value test" });
+  assert.equal(result.status, "valid");
+  assert.equal(result.claim.min_value, 10_000_000);
+  const larger = minValueProof.replace(">= 10000000;", ">= 100000000;");
+  assert.equal(zql.verify(larger).status, "invalid");
 });
 
 test("rejects altered proofs", () => {

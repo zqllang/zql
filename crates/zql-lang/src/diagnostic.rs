@@ -108,8 +108,9 @@ impl Diagnostic {
 #[serde(rename_all = "camelCase")]
 pub struct Report {
     pub ok: bool,
-    pub plan: Option<Plan>,
-    pub canonical: Option<&'static str>,
+    /// Name of the plan, see [`Plan::name`].
+    pub plan: Option<&'static str>,
+    pub canonical: Option<String>,
     pub diagnostics: Vec<LocatedDiagnostic>,
 }
 
@@ -131,7 +132,7 @@ impl Report {
         };
         Self {
             ok: plan.is_some(),
-            plan,
+            plan: plan.map(Plan::name),
             canonical: plan.map(Plan::canonical_text),
             diagnostics: diagnostics
                 .into_iter()

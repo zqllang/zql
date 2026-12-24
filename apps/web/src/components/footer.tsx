@@ -30,6 +30,11 @@ export function Footer() {
               GitHub
             </a>
           </li>
+          <li>
+            <a className="link" href={site.xUrl}>
+              X
+            </a>
+          </li>
         </ul>
       </div>
     </footer>

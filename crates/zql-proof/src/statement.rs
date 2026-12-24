@@ -34,9 +34,10 @@ impl Statement<'_> {
     pub fn digest(&self) -> [u8; 32] {
         let snapshot = self.snapshot;
         let height = snapshot.height.to_le_bytes();
+        let query = self.plan.canonical_text();
         let fields: [&[u8]; 7] = [
             LANGUAGE_VERSION.as_bytes(),
-            self.plan.canonical_text().as_bytes(),
+            query.as_bytes(),
             snapshot.network.as_str().as_bytes(),
             &height,
             &snapshot.block_hash,

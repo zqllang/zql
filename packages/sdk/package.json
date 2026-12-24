@@ -1,6 +1,6 @@
 {
   "name": "@zql/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Compile ZQL queries and verify ZQL proofs in the browser and Node.js",
   "license": "MIT",
   "type": "module",

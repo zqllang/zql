@@ -7,13 +7,15 @@ import { checkChain } from "@/lib/check-chain";
 import { fetchExampleProof, runVerification, type Verification } from "@/lib/use-verification";
 import { compiler } from "@/lib/zql-client";
 import styles from "./playground.module.css";
-import { formatTime } from "./verdict";
+import { formatAmount, formatTime } from "./verdict";
 import { ZqlEditor } from "./zql-editor";
 
-const INITIAL_QUERY = `-- Prove control of an unspent note in the Orchard pool.
+const INITIAL_QUERY = `-- Prove control of an unspent note worth at least 1 ZEC.
+-- Amounts are in zatoshis: 1 ZEC is 100_000_000.
 PROVE EXISTS note
 FROM zcash.orchard
-WHERE note.unspent = true;
+WHERE note.unspent = true
+  AND note.value >= 100_000_000;
 `;
 
 const HELP = `check             compile the query in the editor
@@ -237,6 +239,9 @@ function report(
     [
       `VALID (${seconds.toFixed(1)} s)`,
       `query      ${claim.query}`,
+      ...(claim.min_value === null
+        ? []
+        : [`minimum    ${formatAmount(claim.min_value, claim.snapshot.network)}`]),
       `network    ${claim.snapshot.network}`,
       `height     ${claim.snapshot.height}`,
       `challenge  ${claim.challenge === null ? "none" : JSON.stringify(claim.challenge)}`,

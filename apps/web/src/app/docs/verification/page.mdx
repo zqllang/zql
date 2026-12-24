@@ -22,6 +22,7 @@ The verifier rejects the file at the first check that fails.
 4. The snapshot is one that you trust, with every field equal.
 5. The Halo 2 proof is valid for this statement.
 6. The spend authorization signature is valid for this proof, statement and challenge.
+7. If the query has a minimum value, the value proof is present and valid for that amount. If it has none, the file must not contain a value proof.
 
 ## How a proof is bound to its query
 
@@ -33,6 +34,15 @@ The digest is used twice:
 - The full digest and the challenge are signed with the randomized spend authorizing key that the circuit ties to the note.
 
 Editing the query, the snapshot or the challenge in a proof file therefore makes it invalid.
+
+## How a minimum value is proven
+
+ZAIR's circuit does not compare amounts. It outputs `cv`, a commitment to the note's value that hides it. ZQL then uses the mechanism that Zcash uses to check that a transaction balances. Think of spending the note, paying the minimum, and keeping the rest as change:
+
+1. The prover makes a second commitment, to the rest. A proof from Zcash's own Orchard Action circuit shows that the rest is between 0 and 2^64 - 1. Spends are disabled in it, so its input value is zero.
+2. An Orchard binding signature shows that the note's value minus the rest is exactly the minimum. The signing key only exists if the amounts balance.
+
+Because the rest cannot be negative, the note holds at least the minimum. The signature also covers the statement and the challenge, so a value proof cannot be moved to another file.
 
 ## Use a challenge
 
@@ -73,5 +83,6 @@ It differs from the note's real Zcash nullifier, and proofs about different snap
 | `proof.cv` | Commitment to the note value |
 | `proof.nullifier` | Statement nullifier |
 | `proof.spend_auth_sig` | Signature by `rk` |
+| `proof.value_bound` | Action proof, its public inputs and the binding signature. Only for queries with a minimum value |
 
 Byte strings are lower-case hex.

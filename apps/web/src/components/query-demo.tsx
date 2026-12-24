@@ -9,12 +9,13 @@ import styles from "./query-demo.module.css";
 
 const EXAMPLES = [
   {
-    name: "Unspent note",
-    source: "PROVE EXISTS note\nFROM zcash.orchard\nWHERE note.unspent = true;",
+    name: "At least 1 ZEC",
+    source:
+      "PROVE EXISTS note\nFROM zcash.orchard\nWHERE note.unspent = true\n  AND note.value >= 100_000_000;",
   },
   {
-    name: "Minimum value",
-    source: "PROVE EXISTS note\nFROM zcash.orchard\nWHERE note.value >= 100000;",
+    name: "Any unspent note",
+    source: "PROVE EXISTS note\nFROM zcash.orchard\nWHERE note.unspent = true;",
   },
   {
     name: "Sapling pool",
@@ -90,7 +91,7 @@ export function QueryDemo() {
         <textarea
           aria-label="ZQL query"
           value={source}
-          rows={4}
+          rows={5}
           spellCheck={false}
           autoCapitalize="off"
           autoComplete="off"

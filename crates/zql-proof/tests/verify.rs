@@ -6,15 +6,23 @@
 
 use std::sync::LazyLock;
 
-use zql_proof::{Artifact, ArtifactError, Snapshot, SnapshotTrust, Verifier, VerifyError};
+use zql_proof::{
+    Artifact, ArtifactError, Snapshot, SnapshotTrust, ValueBound, Verifier, VerifyError,
+};
 
 const FIXTURE: &str = include_str!("fixtures/testnet-4300000.json");
 const CHALLENGE: &str = "zql end-to-end test";
+/// Same note, with `AND note.value >= 10000000`.
+const MIN_VALUE_FIXTURE: &str = include_str!("fixtures/testnet-4300000-min-value.json");
 
 static VERIFIER: LazyLock<Verifier> = LazyLock::new(Verifier::new);
 
 fn fixture() -> Artifact {
     Artifact::from_json(FIXTURE).unwrap()
+}
+
+fn min_value_fixture() -> Artifact {
+    Artifact::from_json(MIN_VALUE_FIXTURE).unwrap()
 }
 
 fn verify(artifact: &Artifact) -> Result<(), VerifyError> {
@@ -82,6 +90,87 @@ fn rejects_changed_public_inputs() {
         edit(&mut artifact);
         assert!(matches!(verify(&artifact), Err(VerifyError::InvalidProof)));
     }
+}
+
+#[test]
+fn degenerate_points_are_errors_not_panics() {
+    let edits: [fn(&mut Artifact); 6] = [
+        |a| a.proof.rk = [0; 32],
+        |a| a.proof.cv = [0; 32],
+        |a| a.proof.value_bound.as_mut().unwrap().rk = [0; 32],
+        |a| a.proof.value_bound.as_mut().unwrap().cv = [0; 32],
+        |a| a.proof.value_bound.as_mut().unwrap().rk = [0xff; 32],
+        |a| a.proof.value_bound.as_mut().unwrap().cv = [0xff; 32],
+    ];
+    for edit in edits {
+        let mut artifact = min_value_fixture();
+        edit(&mut artifact);
+        assert!(verify(&artifact).is_err());
+    }
+}
+
+#[test]
+fn accepts_a_real_minimum_value_proof() {
+    let claim = VERIFIER
+        .verify(
+            &min_value_fixture(),
+            &SnapshotTrust::pinned(),
+            Some("zql minimum value test"),
+        )
+        .unwrap();
+    assert!(claim.query.ends_with("AND note.value >= 10000000;"));
+    // The nullifier depends on the statement, so the two proofs are not linkable.
+    assert_ne!(claim.nullifier, fixture().proof.nullifier);
+}
+
+#[test]
+fn rejects_a_changed_value_bound() {
+    let edits: [fn(&mut ValueBound); 8] = [
+        |b| b.zkproof[100] ^= 1,
+        |b| b.zkproof.push(0),
+        |b| b.zkproof.clear(),
+        |b| b.cv[0] ^= 1,
+        |b| b.nullifier[0] ^= 1,
+        |b| b.rk[0] ^= 1,
+        |b| b.cmx[0] ^= 1,
+        |b| b.binding_sig[40] ^= 1,
+    ];
+    for (index, edit) in edits.into_iter().enumerate() {
+        let mut artifact = min_value_fixture();
+        edit(artifact.proof.value_bound.as_mut().unwrap());
+        assert!(
+            matches!(verify(&artifact), Err(VerifyError::InvalidValueBound)),
+            "edit {index}"
+        );
+    }
+}
+
+#[test]
+fn a_minimum_value_cannot_be_raised_or_dropped() {
+    // Raising the amount changes the statement, so the claim proof fails.
+    let mut raised = min_value_fixture();
+    raised.query = raised.query.replace("10000000", "20000000");
+    assert!(matches!(verify(&raised), Err(VerifyError::InvalidProof)));
+
+    // The query says a bound is needed.
+    let mut missing = min_value_fixture();
+    missing.proof.value_bound = None;
+    assert!(matches!(
+        verify(&missing),
+        Err(VerifyError::ValueBoundMismatch)
+    ));
+
+    // A plain proof cannot carry one that nobody would look at.
+    let mut surplus = fixture();
+    surplus.proof.value_bound = min_value_fixture().proof.value_bound;
+    assert!(matches!(
+        verify(&surplus),
+        Err(VerifyError::ValueBoundMismatch)
+    ));
+
+    // Nor be passed off as a proof about an amount.
+    surplus.query = min_value_fixture().query;
+    assert!(matches!(verify(&surplus), Err(VerifyError::InvalidProof)));
 }
 
 #[test]
@@ -164,7 +253,7 @@ fn proof_does_not_verify_for_another_pinned_snapshot() {
 #[test]
 fn rejects_other_queries() {
     let mut unsupported = fixture();
-    unsupported.query = unsupported.query.replace("unspent = true", "value >= 100");
+    unsupported.query = unsupported.query.replace("unspent = true", "height >= 100");
     assert!(matches!(verify(&unsupported), Err(VerifyError::Query(_))));
 
     let mut respelled = fixture();

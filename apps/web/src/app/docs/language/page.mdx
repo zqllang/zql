@@ -35,7 +35,7 @@ literal    = "TRUE" | "FALSE" | integer | string ;
 | Type | Used for |
 | --- | --- |
 | `Bool` | `note.unspent`, `true`, `false`, and every comparison |
-| `Amount` | `note.value`, in zatoshis |
+| `Amount` | `note.value`, in zatoshis. 1 ZEC is 100,000,000 zatoshis |
 | `BlockHeight` | `note.height` |
 | `Integer` | Number literals. They can be compared with `Amount` and `BlockHeight` |
 | `String` | Text literals |
@@ -77,10 +77,10 @@ Error codes are stable.
 Errors point at the exact source text:
 
 ```text
-error[ZQL503]: `note.value` cannot be used in a proof yet
+error[ZQL503]: `note.height` cannot be used in a proof yet
  --> query.zql:3:7
   |
-3 | WHERE note.value >= 100000;
-  |       ^^^^^^^^^^
-  = help: the circuit commits to the value but cannot compare it
+3 | WHERE note.height >= 100000;
+  |       ^^^^^^^^^^^
+  = help: the circuit does not constrain when a note was received
 ```

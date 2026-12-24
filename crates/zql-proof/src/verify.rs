@@ -1,3 +1,5 @@
+use std::sync::OnceLock;
+
 use halo2_proofs::poly::commitment::Params;
 use pasta_curves::vesta;
 use serde::Serialize;
@@ -12,6 +14,7 @@ use zql_lang::{Diagnostic, compile};
 use crate::artifact::Artifact;
 use crate::snapshot::{Snapshot, pinned_snapshots};
 use crate::statement::{MAX_CHALLENGE_BYTES, Statement};
+use crate::value_bound::ActionKey;
 
 /// The value commitment ZQL proofs expose. It hides the note value.
 const SCHEME: ValueCommitmentScheme = ValueCommitmentScheme::Native;
@@ -50,6 +53,8 @@ impl SnapshotTrust {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct Claim {
     pub query: String,
+    /// The note holds at least this many zatoshis, if the query asks for that.
+    pub min_value: Option<u64>,
     pub snapshot: Snapshot,
     pub challenge: Option<String>,
     /// Digest of the statement the proof is bound to.
@@ -74,6 +79,10 @@ pub enum VerifyError {
     UntrustedSnapshot(Box<Snapshot>),
     #[error("the zero-knowledge proof is invalid")]
     InvalidProof,
+    #[error("the proof of the minimum note value is missing or not called for by the query")]
+    ValueBoundMismatch,
+    #[error("the proof of the minimum note value is invalid")]
+    InvalidValueBound,
     #[error("the spend authorization signature is invalid")]
     InvalidSignature,
 }
@@ -89,6 +98,9 @@ const PARAMS: &[u8] = include_bytes!("../halo2-params-k12.bin");
 /// reuse it when checking several proofs.
 pub struct Verifier {
     params: Params<vesta::Affine>,
+    /// Key of the Orchard Action circuit. Only queries with a lower bound on
+    /// the note value need it, and building it takes a while.
+    action_key: OnceLock<ActionKey>,
 }
 
 impl Default for Verifier {
@@ -104,6 +116,7 @@ impl Verifier {
     pub fn new() -> Self {
         Self {
             params: read_params_from_bytes(PARAMS).expect("embedded parameters are valid"),
+            action_key: OnceLock::new(),
         }
     }
 
@@ -132,6 +145,9 @@ impl Verifier {
         if artifact.query != plan.canonical_text() {
             return Err(VerifyError::QueryNotCanonical);
         }
+        if artifact.proof.value_bound.is_some() != plan.min_value().is_some() {
+            return Err(VerifyError::ValueBoundMismatch);
+        }
         let challenge = artifact.challenge.as_deref();
         if challenge.is_some_and(|text| text.len() > MAX_CHALLENGE_BYTES) {
             return Err(VerifyError::ChallengeTooLong);
@@ -151,6 +167,7 @@ impl Verifier {
             snapshot: &artifact.snapshot,
         };
         let target_id = statement.target_id();
+        let message_hash = statement.message_hash(challenge);
         let proof = &artifact.proof;
         let orchard = &artifact.snapshot.orchard;
         verify_claim_proof(
@@ -181,14 +198,22 @@ impl Verifier {
             Pool::Orchard,
             target_id.as_bytes(),
             &proof_hash,
-            &statement.message_hash(challenge),
+            &message_hash,
         )
         .map_err(|_| VerifyError::InvalidSignature)?;
         verify_signature(proof.rk, proof.spend_auth_sig, &digest)
             .map_err(|_| VerifyError::InvalidSignature)?;
 
+        if let (Some(bound), Some(min)) = (&proof.value_bound, plan.min_value()) {
+            let key = self.action_key.get_or_init(ActionKey::build);
+            bound
+                .verify(key, min, &proof.cv, &message_hash)
+                .ok_or(VerifyError::InvalidValueBound)?;
+        }
+
         Ok(Claim {
             query: artifact.query.clone(),
+            min_value: plan.min_value(),
             snapshot: artifact.snapshot.clone(),
             challenge: artifact.challenge.clone(),
             statement_digest: statement.digest(),

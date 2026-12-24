@@ -18,7 +18,7 @@ archive() {
 cargo build --release --locked -p zql-cli
 cli="zql-$version-x86_64-linux"
 mkdir "$staging/$cli"
-cp target/release/zql LICENSE README.md examples/unspent-note.zql "$staging/$cli/"
+cp target/release/zql LICENSE README.md examples/*.zql "$staging/$cli/"
 archive "$cli"
 
 source="zql-$version-source"

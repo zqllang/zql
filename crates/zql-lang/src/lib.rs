@@ -20,7 +20,7 @@ pub use check::check;
 pub use diagnostic::{Diagnostic, LocatedDiagnostic, Report, code};
 pub use lexer::{Token, TokenKind, lex};
 pub use parser::parse;
-pub use plan::Plan;
+pub use plan::{MAX_MONEY, Plan};
 pub use span::{Position, Span};
 
 /// Version of the language implemented by this crate. Part of every proof statement.

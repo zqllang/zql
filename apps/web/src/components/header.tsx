@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { site } from "@/lib/site";
-import { GitHubMark, Mark } from "./logo";
+import { GitHubMark, Mark, XMark } from "./logo";
 
 const links = [
   { href: "/playground", title: "Playground" },
@@ -31,8 +31,10 @@ export function Header() {
               {title}
             </Link>
           ))}
-          
         </nav>
+        <a className="x-link" href={site.xUrl} aria-label="ZQL on X">
+          <XMark />
+        </a>
         <a className="button quiet small github" href={site.repoUrl} aria-label="ZQL on GitHub">
           <GitHubMark />
           <span>GitHub</span>

@@ -1,10 +1,16 @@
-import type { Claim, Snapshot } from "@zql/sdk";
+import type { Claim, Network, Snapshot } from "@zql/sdk";
 
 import type { Verification } from "@/lib/use-verification";
 import styles from "./verdict.module.css";
 
 export function formatTime(seconds: number): string {
   return `${new Date(seconds * 1000).toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
+/** Testnet coins are called TAZ and have no value. */
+export function formatAmount(zatoshis: number, network: Network): string {
+  const amount = (zatoshis / 1e8).toLocaleString("en-US", { maximumFractionDigits: 8 });
+  return `${amount} ${network === "mainnet" ? "ZEC" : "TAZ"}`;
 }
 
 function Row({ name, children }: { name: string; children: React.ReactNode }) {
@@ -35,6 +41,9 @@ function ClaimRows({ claim }: { claim: Claim }) {
       <Row name="Query">
         <code>{claim.query}</code>
       </Row>
+      {claim.min_value !== null && (
+        <Row name="Minimum value">{formatAmount(claim.min_value, claim.snapshot.network)}</Row>
+      )}
       <SnapshotRows snapshot={claim.snapshot} />
       <Row name="Challenge">
         {claim.challenge === null
@@ -60,7 +69,7 @@ export function Verdict({ state }: { state: Verification }) {
         <h3>
           Verifying <span className="caret" />
         </h3>
-        <p>The first check derives the verifying key for this statement and takes a few seconds.</p>
+        <p>The first check derives the verifying key for this statement and can take 10 to 20 seconds.</p>
       </div>
     );
   }
@@ -74,12 +83,15 @@ export function Verdict({ state }: { state: Verification }) {
   }
   const { result, seconds } = state;
   if (result.status === "valid") {
+    const min = result.claim.min_value;
     return (
       <div className={styles.verdict} data-tone="valid" role="status">
         <h3>Valid proof</h3>
         <p>
           Checked in this browser in {seconds.toFixed(1)} s. The prover controls an Orchard note
-          that was unspent at this block. The note, its value and its address are not in the file.
+          that was unspent at this block
+          {min !== null && ` and holds at least ${formatAmount(min, result.claim.snapshot.network)}`}.
+          The note, its exact value and its address are not in the file.
         </p>
         <ClaimRows claim={result.claim} />
       </div>

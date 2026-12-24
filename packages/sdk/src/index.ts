@@ -19,7 +19,7 @@ export interface Diagnostic {
   end: Position;
 }
 
-export type Plan = "orchard-unspent-note-exists";
+export type Plan = "orchard-unspent-note-exists" | "orchard-unspent-note-with-min-value";
 
 export type CompileResult =
   | { ok: true; plan: Plan; canonical: string; diagnostics: [] }
@@ -44,6 +44,8 @@ export interface Snapshot {
 /** Public facts established by a valid proof. */
 export interface Claim {
   query: string;
+  /** The note holds at least this many zatoshis, if the query asks for that. */
+  min_value: number | null;
   snapshot: Snapshot;
   challenge: string | null;
   statement_digest: string;

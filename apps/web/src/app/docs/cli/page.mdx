@@ -49,7 +49,7 @@ zql prove query.zql --snapshot snap --birthday 4294400 --challenge "login 7f3a" 
 | `--lightwalletd` | Server URL |
 | `--out` | Proof file. The default is `proof.json` |
 
-The command finds your notes, proves one of them, verifies the result and only then writes the file. If the wallet has no unspent Orchard note at the snapshot, it fails and writes nothing.
+The command finds your notes, proves one of them, verifies the result and only then writes the file. If the wallet has no unspent Orchard note that satisfies the query at the snapshot, it fails and writes nothing.
 
 There is no option to pass the seed as an argument, because other programs can read command lines. BIP 39 passphrases are not supported. Use the hex seed if your wallet has one.
 

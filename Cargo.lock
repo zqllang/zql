@@ -3565,7 +3565,7 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[package]]
 name = "zql-cli"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -3582,14 +3582,14 @@ dependencies = [
 
 [[package]]
 name = "zql-lang"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "zql-proof"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "base64",
  "blake2b_simd",
@@ -3608,12 +3608,14 @@ dependencies = [
 
 [[package]]
 name = "zql-prover"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bip39",
  "blake2b_simd",
  "hex",
  "http",
+ "orchard",
+ "rand",
  "thiserror 2.0.18",
  "tokio",
  "zair-core",
@@ -3627,7 +3629,7 @@ dependencies = [
 
 [[package]]
 name = "zql-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "console_error_panic_hook",
  "getrandom 0.2.17",

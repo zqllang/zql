@@ -48,11 +48,11 @@ function register(monaco: typeof Monaco) {
       };
       const { Keyword, Field } = monaco.languages.CompletionItemKind;
       // Only complete what can be proven.
-      const keywords = ["PROVE", "EXISTS", "FROM", "WHERE", "true"];
+      const keywords = ["PROVE", "EXISTS", "FROM", "WHERE", "AND", "true"];
       return {
         suggestions: [
           ...keywords.map((label) => ({ label, insertText: label, kind: Keyword, range })),
-          ...["note", "zcash.orchard", "note.unspent"].map((label) => ({
+          ...["note", "zcash.orchard", "note.unspent", "note.value"].map((label) => ({
             label,
             insertText: label,
             kind: Field,

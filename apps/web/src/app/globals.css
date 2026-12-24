@@ -259,6 +259,20 @@ button:disabled {
   transform: none;
 }
 
+.x-link {
+  display: grid;
+  width: 32px;
+  height: 36px;
+  margin-right: -20px;
+  color: var(--muted);
+  place-items: center;
+  transition: color 0.18s;
+}
+
+.x-link:hover {
+  color: var(--text);
+}
+
 /* Footer */
 .footer {
   margin-top: clamp(96px, 14vw, 180px);
@@ -396,6 +410,10 @@ button:disabled {
 
   .github {
     padding: 0 10px;
+  }
+
+  .x-link {
+    margin-right: -8px;
   }
 }
 

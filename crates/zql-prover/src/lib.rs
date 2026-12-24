@@ -6,6 +6,7 @@
 
 mod prove;
 mod snapshot;
+mod value_bound;
 mod wallet;
 
 pub use prove::{ProveError, ProveRequest, ProveStage, prove};

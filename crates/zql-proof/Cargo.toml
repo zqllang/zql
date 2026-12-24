@@ -15,7 +15,7 @@ base64 = "0.22.1"
 halo2_proofs = { version = "0.3", default-features = false }
 incrementalmerkletree = { version = "0.8.2", features = ["legacy-api"] }
 hex = { version = "0.4", features = ["serde"] }
-orchard = { version = "0.11", default-features = false }
+orchard = { version = "0.11", default-features = false, features = ["circuit"] }
 pasta_curves = "0.5"
 serde = { workspace = true }
 serde_json = { workspace = true }

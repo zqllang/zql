@@ -169,8 +169,55 @@
 
 .supported pre {
   overflow-x: auto;
-  font-size: clamp(16px, 2vw, 26px);
-  line-height: 1.5;
+  font-size: clamp(14px, 1.5vw, 20px);
+  line-height: 1.55;
+}
+
+.useCase {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px clamp(40px, 8vw, 128px);
+}
+
+.scroll {
+  margin-top: clamp(40px, 5vw, 64px);
+  overflow-x: auto;
+}
+
+.options {
+  width: 100%;
+  min-width: 620px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.options :is(th, td) {
+  padding: 22px 32px 22px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.options thead th {
+  padding-top: 0;
+  font-size: 15px;
+}
+
+.options tbody th {
+  width: 26%;
+  color: var(--text);
+  font-size: clamp(19px, 1.8vw, 24px);
+  letter-spacing: -0.02em;
+}
+
+.options tbody tr:last-child > * {
+  border-bottom-color: var(--gold);
+  color: var(--text);
+}
+
+.options tbody tr:last-child th {
+  color: var(--gold);
 }
 
 .rejected {
@@ -218,6 +265,10 @@
     padding: 40px var(--gutter);
   }
 
+  .useCase {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .split,
   .supported {
     grid-template-columns: minmax(0, 1fr);
@@ -253,6 +304,51 @@
 
   .rejected li {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .options {
+    min-width: 0;
+  }
+
+  .options thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .options :is(tbody, tr, th, td) {
+    display: block;
+    width: auto;
+  }
+
+  .options tbody tr {
+    padding-block: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .options tbody tr:last-child {
+    border-bottom-color: var(--gold);
+  }
+
+  .options tbody :is(th, td) {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .options td {
+    margin-top: 14px;
+  }
+
+  .options td::before {
+    display: block;
+    color: var(--muted);
+    font-size: 14px;
+    content: attr(data-label);
   }
 }
 

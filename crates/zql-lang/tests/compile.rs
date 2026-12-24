@@ -1,4 +1,4 @@
-use zql_lang::{Plan, Position, code, compile, parse};
+use zql_lang::{MAX_MONEY, Plan, Position, code, compile, parse};
 
 const CANONICAL: &str = "PROVE EXISTS note\nFROM zcash.orchard\nWHERE note.unspent = true;";
 
@@ -33,8 +33,41 @@ fn equivalent_spellings_share_a_plan() {
 
 #[test]
 fn canonical_text_round_trips() {
-    let plan = Plan::OrchardUnspentNoteExists;
-    assert_eq!(compile(plan.canonical_text()), Ok(plan));
+    for plan in [
+        Plan::OrchardUnspentNoteExists,
+        Plan::OrchardUnspentNoteWithMinValue { min_value: 1 },
+        Plan::OrchardUnspentNoteWithMinValue {
+            min_value: MAX_MONEY,
+        },
+    ] {
+        assert_eq!(compile(&plan.canonical_text()), Ok(plan));
+    }
+}
+
+#[test]
+fn lower_bounds_on_value_compile() {
+    for (predicate, min_value) in [
+        ("note.unspent = true AND note.value >= 100", 100),
+        ("note.unspent = true AND note.value > 99", 100),
+        ("100 <= note.value AND note.unspent = true", 100),
+        ("99 < note.value AND true = note.unspent", 100),
+        ("note.unspent = true AND (note.value >= 1_00)", 100),
+        // Both must hold, so the larger bound decides.
+        (
+            "note.value >= 5 AND note.unspent = true AND note.value >= 100",
+            100,
+        ),
+    ] {
+        let source = format!("PROVE EXISTS note FROM zcash.orchard WHERE {predicate};");
+        assert_eq!(
+            compile(&source),
+            Ok(Plan::OrchardUnspentNoteWithMinValue { min_value }),
+            "{predicate}"
+        );
+    }
+    // Every note satisfies this, so it adds nothing.
+    let trivial = CANONICAL.replace(';', " AND note.value >= 0;");
+    assert_eq!(compile(&trivial), Ok(Plan::OrchardUnspentNoteExists));
 }
 
 #[test]
@@ -96,10 +129,39 @@ fn rejects_invalid_queries() {
             CANONICAL.replace("orchard", "ironwood"),
             code::UNSUPPORTED_SOURCE,
         ),
-        (q("note.value >= 100"), code::UNSUPPORTED_FIELD),
+        (q("note.height >= 100"), code::UNSUPPORTED_FIELD),
+        (q("note.value >= 100"), code::UNSUPPORTED_PREDICATE),
         (
-            q("note.unspent = true AND note.value >= 100"),
-            code::UNSUPPORTED_FIELD,
+            q("note.unspent = true AND note.value = 100"),
+            code::UNSUPPORTED_PREDICATE,
+        ),
+        (
+            q("note.unspent = true AND note.value <= 100"),
+            code::UNSUPPORTED_PREDICATE,
+        ),
+        (
+            q("note.unspent = true AND 100 >= note.value"),
+            code::UNSUPPORTED_PREDICATE,
+        ),
+        (
+            q("note.unspent = true OR note.value >= 100"),
+            code::UNSUPPORTED_PREDICATE,
+        ),
+        (
+            q("note.unspent = true AND NOT note.value < 100"),
+            code::UNSUPPORTED_PREDICATE,
+        ),
+        (
+            q("note.unspent = true AND note.value >= note.value"),
+            code::UNSUPPORTED_PREDICATE,
+        ),
+        (
+            q("note.unspent = true AND note.value > 2_100_000_000_000_000"),
+            code::UNSUPPORTED_PREDICATE,
+        ),
+        (
+            q("note.unspent = true AND note.value > 18446744073709551615"),
+            code::UNSUPPORTED_PREDICATE,
         ),
         (q("note.unspent = false"), code::UNSUPPORTED_PREDICATE),
         (q("note.unspent != false"), code::UNSUPPORTED_PREDICATE),
@@ -162,7 +224,7 @@ fn long_flat_expressions_do_not_overflow() {
             " AND note.unspent = true".repeat(terms)
         )
     };
-    assert_eq!(codes(&chain(200)), [code::UNSUPPORTED_PREDICATE]);
+    assert_eq!(compile(&chain(200)), Ok(Plan::OrchardUnspentNoteExists));
     assert_eq!(codes(&chain(100_000)), [code::TOO_DEEP]);
 }
 

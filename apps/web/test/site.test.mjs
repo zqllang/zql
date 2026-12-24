@@ -69,7 +69,7 @@ async function verifyFile(page, artifact, challenge = "") {
   await page.getByLabel("Expected challenge").fill(challenge);
   await page.getByRole("button", { name: "Verify proof" }).click();
   const status = page.getByRole("status").filter({ hasNotText: "Verifying" });
-  await status.waitFor({ timeout: 30_000 });
+  await status.waitFor({ timeout: 60_000 });
   return status.innerText();
 }
 
@@ -102,9 +102,10 @@ for (const width of [1280, 360]) {
 test("a real proof verifies in the browser and is not uploaded", async () => {
   const { page, problems, requests } = await open("/verify");
   const before = requests.length;
-  const verdict = await verifyFile(page, example, "zql end-to-end test");
+  const verdict = await verifyFile(page, example, "zql minimum value test");
   assert.match(verdict, /^Valid proof/);
-  assert.match(verdict, /PROVE EXISTS note FROM zcash\.orchard WHERE note\.unspent = true;/);
+  assert.match(verdict, /holds at least 0\.1 TAZ/);
+  assert.match(verdict, /note\.unspent = true AND note\.value >= 10000000;/);
   // Only the verifier itself is fetched after the file is chosen.
   for (const request of requests.slice(before)) {
     assert.equal(request.method(), "GET");
@@ -126,7 +127,7 @@ test("altered proofs are rejected in the browser", async () => {
     [edited((a) => (a.proof.zkproof = flip(a.proof.zkproof))), "", /^Not valid/],
     [edited((a) => (a.proof.nullifier = flip(a.proof.nullifier))), "", /^Not valid/],
     [edited((a) => (a.challenge = "another challenge")), "", /^Not valid/],
-    [edited((a) => (a.query = a.query.replace("unspent = true", "value > 5"))), "", /^Not valid/],
+    [edited((a) => (a.query = a.query.replace("10000000", "20000000"))), "", /^Not valid/],
     [edited((a) => (a.snapshot.height += 1)), "", /^Unknown snapshot/],
     [example, "another challenge", /^Not valid/],
     ["{}", "", /^Not valid/],
@@ -137,13 +138,23 @@ test("altered proofs are rejected in the browser", async () => {
   await page.close();
 });
 
+test("the homepage demo accepts the proof and rejects a larger claim", async () => {
+  const { page, problems } = await open("/");
+  await page.getByRole("button", { name: "Claim 1 TAZ instead" }).click();
+  await page.getByRole("heading", { name: "Not valid" }).waitFor({ timeout: 60_000 });
+  await page.getByRole("button", { name: "Verify: at least 0.1 TAZ" }).click();
+  await page.getByRole("heading", { name: "Valid proof" }).waitFor({ timeout: 60_000 });
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test("the playground compiles, reports errors and verifies", async () => {
   const { page, problems } = await open("/playground");
   await page.locator(".monaco-editor .view-line").first().waitFor();
   const run = async (command, expected) => {
     await page.getByLabel("zql", { exact: true }).fill(command);
     await page.keyboard.press("Enter");
-    await page.getByRole("log").getByText(expected).last().waitFor({ timeout: 30_000 });
+    await page.getByRole("log").getByText(expected).last().waitFor({ timeout: 60_000 });
   };
   await run("check", /^ok: PROVE EXISTS note/);
   await run("verify", /^No proof imported/);

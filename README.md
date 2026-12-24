@@ -7,10 +7,11 @@ ZQL compiles SQL-like queries into zero-knowledge proofs about shielded Zcash no
 ```sql
 PROVE EXISTS note
 FROM zcash.orchard
-WHERE note.unspent = true;
+WHERE note.unspent = true
+  AND note.value >= 500_000_000;
 ```
 
-A proof of this query shows that its maker controls an Orchard note that was unspent at a given block. It does not reveal the note, its value or its address. This is the only query that can be proven today. The compiler rejects everything else and says why.
+A proof of this query shows that its maker controls an Orchard note that was unspent at a given block and holds at least 5 ZEC. It does not reveal the note, its exact value or its address. The minimum value is optional. The compiler rejects queries that cannot be proven and says why.
 
 **ZQL has not been audited, and neither has [ZAIR](https://github.com/equilibriumco/zair), the proof system it uses.** It has been tested on the Zcash testnet only.
 

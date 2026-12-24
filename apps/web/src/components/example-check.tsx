@@ -8,16 +8,10 @@ import { Verdict } from "./verdict";
 
 type Variant = "original" | "altered";
 
-/** Flip the lowest bit of the statement nullifier. */
-function alter(artifact: string): string {
-  const parsed = JSON.parse(artifact) as { proof: { nullifier: string } };
-  const { nullifier } = parsed.proof;
-  const first = (Number.parseInt(nullifier.slice(0, 2), 16) ^ 1).toString(16).padStart(2, "0");
-  parsed.proof.nullifier = first + nullifier.slice(2);
-  return JSON.stringify(parsed);
-}
+/** Claim ten times the amount that was proven. */
+const exaggerate = (artifact: string) => artifact.replace(">= 10000000;", ">= 100000000;");
 
-/** Verifies the example proof, or a copy with one bit changed, in the page. */
+/** Verifies the example proof, or a copy that claims a larger amount, in the page. */
 export function ExampleCheck() {
   const { state, verify } = useVerification();
   const [variant, setVariant] = useState<Variant>();
@@ -28,7 +22,7 @@ export function ExampleCheck() {
     setProblem(undefined);
     try {
       const artifact = await fetchExampleProof();
-      await verify(next === "altered" ? alter(artifact) : artifact);
+      await verify(next === "altered" ? exaggerate(artifact) : artifact);
     } catch (error) {
       setProblem(error instanceof Error ? error.message : String(error));
     }
@@ -45,7 +39,7 @@ export function ExampleCheck() {
           disabled={running}
           onClick={() => run("original")}
         >
-          Verify the proof
+          Verify: at least 0.1 TAZ
         </button>
         <button
           className="button quiet"
@@ -54,7 +48,7 @@ export function ExampleCheck() {
           disabled={running}
           onClick={() => run("altered")}
         >
-          Change one bit and verify
+          Claim 1 TAZ instead
         </button>
       </div>
       <div className={styles.result}>

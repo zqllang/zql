@@ -5,7 +5,7 @@ export const site = {
     "ZQL compiles SQL-like queries into zero-knowledge proofs about shielded Zcash notes.",
   repoUrl: "https://github.com/zqllang/zql",
   xUrl: "https://x.com/zqllang",
-  contractAddress: "coming soon",
+  contractAddress: "5ruKxZJe5hvs5REhyrkQKHE1ztEXHSAd6EyKiqBZpump",
 } as const;
 
 export const docs = [

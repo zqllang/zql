@@ -183,6 +183,24 @@ test("the playground compiles, reports errors and verifies", async () => {
   await page.close();
 });
 
+test("the contract address copies exactly", async () => {
+  const { page, problems } = await open("/", { width: 360, height: 800 });
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  const buttons = page.getByRole("button", { name: /contract address/ });
+  assert.equal(await buttons.count(), 2);
+  for (const button of await buttons.all()) {
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await button.click();
+    await button.getByText("Copied").waitFor();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      "5ruKxZJe5hvs5REhyrkQKHE1ztEXHSAd6EyKiqBZpump",
+    );
+  }
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
 test("the chain API only serves pinned snapshots", async () => {
   for (const query of ["", "?network=testnet&height=5", "?network=mainnet&height=4300000"]) {
     assert.equal((await fetch(`${ORIGIN}/api/tree-state${query}`)).status, 404, query);

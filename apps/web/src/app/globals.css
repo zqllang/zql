@@ -259,6 +259,24 @@ button:disabled {
   transform: none;
 }
 
+.contract {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.contract code {
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+
+.contract .button {
+  min-width: 76px;
+}
+
 .x-link {
   display: grid;
   width: 32px;

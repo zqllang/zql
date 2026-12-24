@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { site } from "@/lib/site";
+import { ContractAddress } from "./contract-address";
 
 export function Footer() {
   return (
@@ -35,8 +36,8 @@ export function Footer() {
               X
             </a>
           </li>
-          <li>CA: {site.contractAddress}</li>
         </ul>
+        <ContractAddress />
       </div>
     </footer>
   );

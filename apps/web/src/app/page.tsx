@@ -2,10 +2,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 
 import { Code, Zql } from "@/components/code";
+import { ContractAddress } from "@/components/contract-address";
 import { ExampleCheck } from "@/components/example-check";
 import { Halftone } from "@/components/halftone";
 import { QueryDemo } from "@/components/query-demo";
-import { site } from "@/lib/site";
 import styles from "./page.module.css";
 
 const order = (index: number) => ({ "--i": index }) as CSSProperties;
@@ -102,9 +102,9 @@ export default function HomePage() {
               Read the docs
             </Link>
           </div>
-          <p className={`enter ${styles.contract}`} style={order(3)}>
-            CA: <span>{site.contractAddress}</span>
-          </p>
+          <div className={`enter ${styles.contract}`} style={order(3)}>
+            <ContractAddress />
+          </div>
         </div>
         <div className={`enter ${styles.stage}`} style={order(1)}>
           <Halftone className={styles.texture} />
